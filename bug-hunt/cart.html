@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cart — Bug Hunt</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="logo" href="index.html">🟢 Bug Hunt</a>
+    <nav>
+      <a href="index.html">Rules</a>
+      <a href="register.html">Sign up</a>
+      <a href="cart.html" class="active">Cart</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Your cart</h1>
+    <div class="card">
+      <h3>Requirements</h3>
+      <ul class="hint">
+        <li>Quantity per item: from 1 to 10.</li>
+        <li>"Remove" deletes the item in that row.</li>
+        <li>Promo code <b>SAVE10</b> gives 10% off the subtotal, once per order.</li>
+        <li>Shipping is $5, free when the total after discount is $50 or more.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Item</th><th>Price</th><th>Qty</th><th></th></tr></thead>
+        <tbody id="items"></tbody>
+      </table>
+      <div class="row" style="margin-top:16px">
+        <div>
+          <label for="promo">Promo code</label>
+          <input id="promo" placeholder="SAVE10">
+        </div>
+        <button id="apply" class="secondary" type="button">Apply</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div class="card totals">
+      <div><span>Subtotal</span><span id="subtotal"></span></div>
+      <div><span>Discount</span><span id="discount"></span></div>
+      <div><span>Shipping</span><span id="shipping"></span></div>
+      <div class="grand"><span>Total</span><span id="total"></span></div>
+    </div>
+  </main>
+  <script>
+    let items = [
+      { name: 'Bug Report Notebook', price: 12.0, qty: 1 },
+      { name: '"It works on my machine" mug', price: 15.0, qty: 1 },
+      { name: 'Rubber debugging duck', price: 9.0, qty: 2 },
+    ];
+    let discountRate = 0;
+    const msg = document.getElementById('msg');
+    const money = (n) => '$' + n.toFixed(2);
+
+    function show(text, ok) {
+      msg.textContent = text;
+      msg.className = 'msg ' + (ok ? 'ok' : 'err');
+    }
+
+    function render() {
+      const tbody = document.getElementById('items');
+      tbody.innerHTML = '';
+      items.forEach((it, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + it.name + '</td>' +
+          '<td>' + money(it.price) + '</td>' +
+          '<td><input type="number" value="' + it.qty + '" max="10" data-i="' + i + '"></td>' +
+          '<td><button class="secondary" data-remove="' + i + '">Remove</button></td>';
+        tbody.appendChild(tr);
+      });
+      if (!items.length) tbody.innerHTML = '<tr><td colspan="4" class="hint">Cart is empty</td></tr>';
+
+      const subtotal = items.reduce((s, it) => s + it.price * it.qty, 0);
+      const discount = subtotal * discountRate;
+      const shipping = subtotal >= 50 || subtotal === 0 ? 0 : 5;
+      document.getElementById('subtotal').textContent = money(subtotal);
+      document.getElementById('discount').textContent = '-' + money(discount);
+      document.getElementById('shipping').textContent = shipping ? money(shipping) : 'Free';
+      document.getElementById('total').textContent = money(subtotal - discount + shipping);
+    }
+
+    document.getElementById('items').addEventListener('change', (e) => {
+      const i = e.target.dataset.i;
+      if (i === undefined) return;
+      let q = parseInt(e.target.value, 10);
+      if (isNaN(q)) q = 1;
+      if (q > 10) q = 10;
+      items[i].qty = q;
+      render();
+    });
+
+    document.getElementById('items').addEventListener('click', (e) => {
+      const i = e.target.dataset.remove;
+      if (i === undefined) return;
+      const idx = Number(i) === items.length - 1 ? 0 : Number(i);
+      items.splice(idx, 1);
+      render();
+    });
+
+    document.getElementById('apply').addEventListener('click', () => {
+      const code = document.getElementById('promo').value.trim().toUpperCase();
+      if (code !== 'SAVE10') return show('Unknown promo code.', false);
+      discountRate += 0.1;
+      show('Promo code applied: -10%', true);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up — Bug Hunt</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="logo" href="index.html">🟢 Bug Hunt</a>
+    <nav>
+      <a href="index.html">Rules</a>
+      <a href="register.html" class="active">Sign up</a>
+      <a href="cart.html">Cart</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Create an account</h1>
+    <div class="card">
+      <h3>Requirements</h3>
+      <ul class="hint">
+        <li>Email must be a valid address (name@domain.tld).</li>
+        <li>Password: at least 8 characters.</li>
+        <li>Password confirmation must match exactly.</li>
+        <li>You must be 18 or older to sign up.</li>
+      </ul>
+    </div>
+    <form class="card" id="form" novalidate>
+      <label for="email">Email</label>
+      <input id="email" type="text" placeholder="name@example.com" autocomplete="off">
+
+      <label for="password">Password</label>
+      <input id="password" type="password">
+      <div class="hint">At least 8 characters</div>
+
+      <label for="confirm">Confirm password</label>
+      <input id="confirm" type="password">
+
+      <label for="age">Age</label>
+      <input id="age" type="number" placeholder="18">
+
+      <button type="submit">Sign up</button>
+      <div class="msg" id="msg"></div>
+    </form>
+  </main>
+  <script>
+    const form = document.getElementById('form');
+    const msg = document.getElementById('msg');
+
+    function show(text, ok) {
+      msg.textContent = text;
+      msg.className = 'msg ' + (ok ? 'ok' : 'err');
+    }
+
+    function validEmail(v) {
+      return /^[^\s@]+@[^\s@]+$/.test(v);
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const pass = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm').value;
+      const age = Number(document.getElementById('age').value);
+
+      if (!validEmail(email)) return show('Please enter a valid email.', false);
+      if (pass.length < 6) return show('Password must be at least 8 characters.', false);
+      if (pass.toLowerCase() !== confirm.toLowerCase()) return show('Passwords do not match.', false);
+      if (!(age > 18)) return show('You must be 18 or older.', false);
+
+      show('Account created! Welcome, ' + email + ' 🎉', true);
+      form.reset();
+    });
+  </script>
+</body>
+</html>
